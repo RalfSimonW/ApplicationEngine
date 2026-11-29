@@ -508,5 +508,50 @@ namespace ResizeDiag
 
 		OutputDebugStringA(line);
 	}
+
+	inline std::atomic<DWORD> uiThreadId{ 0 };
+	inline std::atomic<DWORD> renderThreadId{ 0 };
+
+	inline void LogCaptureMessage(
+		const char* stage,
+		HWND hwnd,
+		UINT message,
+		WPARAM wParam,
+		LPARAM lParam)
+	{
+		const DWORD uiTid =
+			uiThreadId.load(std::memory_order_acquire);
+		const DWORD renderTid =
+			renderThreadId.load(std::memory_order_acquire);
+
+		GUITHREADINFO uiInfo{};
+		uiInfo.cbSize = sizeof(uiInfo);
+		const BOOL uiOk =
+			uiTid != 0 && GetGUIThreadInfo(uiTid, &uiInfo);
+
+		GUITHREADINFO renderInfo{};
+		renderInfo.cbSize = sizeof(renderInfo);
+		const BOOL renderOk =
+			renderTid != 0 && GetGUIThreadInfo(renderTid, &renderInfo);
+
+		Log(
+			"CaptureTrace stage=%s hwnd=%p msg=0x%04X "
+			"wParam=%p lParam=%p localCapture=%p "
+			"uiTid=%lu uiCapture=%p uiQuery=%d "
+			"renderTid=%lu renderCapture=%p renderQuery=%d",
+			stage ? stage : "unknown",
+			hwnd,
+			static_cast<unsigned int>(message),
+			reinterpret_cast<void*>(static_cast<ULONG_PTR>(wParam)),
+			reinterpret_cast<void*>(static_cast<ULONG_PTR>(lParam)),
+			GetCapture(),
+			static_cast<unsigned long>(uiTid),
+			uiOk ? uiInfo.hwndCapture : nullptr,
+			uiOk ? 1 : 0,
+			static_cast<unsigned long>(renderTid),
+			renderOk ? renderInfo.hwndCapture : nullptr,
+			renderOk ? 1 : 0);
+	}
+
 }
 #endif

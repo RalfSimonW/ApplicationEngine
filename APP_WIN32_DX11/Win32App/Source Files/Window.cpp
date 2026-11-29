@@ -29,6 +29,59 @@ namespace
 	}
 #endif
 
+	HWND TraceSetCapture(HWND hwnd, const char* site)
+	{
+		const HWND before = GetCapture();
+		const HWND previous = ::SetCapture(hwnd);
+
+#if RESIZE_DIAG_ENABLED
+		ResizeDiag::Log(
+			"CaptureCall op=SetCapture site=%s hwnd=%p "
+			"tid=%lu before=%p previous=%p after=%p",
+			site,
+			hwnd,
+			static_cast<unsigned long>(GetCurrentThreadId()),
+			before,
+			previous,
+			GetCapture());
+
+		ResizeDiag::LogCaptureMessage(
+			"SetCapture-post",
+			hwnd,
+			0,
+			0,
+			0);
+#endif
+
+		return previous;
+	}
+
+	BOOL TraceReleaseCapture(const char* site)
+	{
+		const HWND before = GetCapture();
+		const BOOL released = ::ReleaseCapture();
+
+#if RESIZE_DIAG_ENABLED
+		ResizeDiag::Log(
+			"CaptureCall op=ReleaseCapture site=%s "
+			"tid=%lu before=%p result=%d after=%p",
+			site,
+			static_cast<unsigned long>(GetCurrentThreadId()),
+			before,
+			released ? 1 : 0,
+			GetCapture());
+
+		ResizeDiag::LogCaptureMessage(
+			"ReleaseCapture-post",
+			before,
+			0,
+			0,
+			0);
+#endif
+
+		return released;
+	}
+
 }
 
 // Window class stuff
@@ -488,7 +541,7 @@ void Window::BeginWindowDrag()
 	GetCursorPos(&gDragStartCursor);
 	GetWindowRect(hWnd, &gDragStartWindow);
 
-	const HWND previousCapture = SetCapture(hWnd);
+	const HWND previousCapture = TraceSetCapture(hWnd, "WM_MOUSEMOVE-enter");
 #if RESIZE_DIAG_ENABLED
 	LogCaptureState("BeginWindowDrag", hWnd, previousCapture);
 #endif
@@ -528,7 +581,7 @@ void Window::EndWindowDrag()
 	gDragging = false;
 
 	if (GetCapture())
-		ReleaseCapture();
+		TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
 
 #if RESIZE_DIAG_ENABLED
 	LogCaptureState("EndWindowDrag", hWnd, captureBefore);
@@ -574,6 +627,28 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 
 #if RESIZE_DIAG_ENABLED
 	const auto sizeEvent = ++ResizeDiag::wmSizeCount;
+#endif
+
+#if RESIZE_DIAG_ENABLED
+	switch (msg)
+	{
+	case WM_CAPTURECHANGED:
+	case WM_LBUTTONDOWN:
+	case WM_LBUTTONUP:
+	case WM_RBUTTONDOWN:
+	case WM_RBUTTONUP:
+	case WM_NCLBUTTONDOWN:
+	case WM_NCLBUTTONUP:
+	case WM_ENTERSIZEMOVE:
+	case WM_EXITSIZEMOVE:
+		ResizeDiag::LogCaptureMessage(
+			"main-pre",
+			hWnd,
+			msg,
+			wParam,
+			lParam);
+		break;
+	}
 #endif
 
 	switch (msg)
@@ -732,17 +807,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 // ---- ---- ---- ---- ---- ---- ---- ---- ---- MOUSE MESSAGES ---- ---- ---- ---- ---- ---- ---- ---- ----
 
 	case WM_CAPTURECHANGED:
-#if RESIZE_DIAG_ENABLED
-		ResizeDiag::Log(
-			"WM_CAPTURECHANGED hwnd=%p tid=%lu newCapture=%p currentCapture=%p "
-			"dragging=%d titleDrag=%d",
-			hWnd,
-			GetCurrentThreadId(),
-			reinterpret_cast<HWND>(lParam),
-			GetCapture(),
-			gDragging ? 1 : 0,
-			titleBarDragActive ? 1 : 0);
-#endif
+
 		break;
 
 	case WM_MOUSEMOVE:
@@ -808,7 +873,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 
 			if (!mouse.IsInWindow())
 			{
-				SetCapture(hWnd);
+				TraceSetCapture(hWnd, "WM_MOUSEMOVE-enter");
 				mouse.OnMouseEnter();
 				HideCursor();
 			}
@@ -839,7 +904,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			mouse.OnMouseMove(pt.x, pt.y);
 			if (!mouse.IsInWindow())
 			{
-				SetCapture(hWnd);
+				TraceSetCapture(hWnd, "WM_MOUSEMOVE-enter");
 				mouse.OnMouseEnter();
 			}
 		}
@@ -853,7 +918,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			// Button up -> release capture / log event for leaving.
 			else
 			{
-				ReleaseCapture();
+				TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
 				mouse.OnMouseLeave();
 			}
 		}
@@ -941,7 +1006,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		// Release mouse if outside of window
 		if (pt.x < 0 || pt.x >= width || pt.y < 0 || pt.y >= height)
 		{
-			ReleaseCapture();
+			TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
 			mouse.OnMouseLeave();
 		}
 		break;
@@ -966,7 +1031,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		// Release mouse if outside of window
 		if (pt.x < 0 || pt.x >= width || pt.y < 0 || pt.y >= height)
 		{
-			ReleaseCapture();
+			TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
 			mouse.OnMouseLeave();
 		}
 		break;

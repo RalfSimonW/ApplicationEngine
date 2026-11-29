@@ -111,7 +111,51 @@ namespace
 			}
 		}
 
+#if RESIZE_DIAG_ENABLED
+		switch (uMsg)
+		{
+		case WM_CAPTURECHANGED:
+		case WM_LBUTTONDOWN:
+		case WM_LBUTTONUP:
+		case WM_RBUTTONDOWN:
+		case WM_RBUTTONUP:
+		case WM_NCLBUTTONDOWN:
+		case WM_NCLBUTTONUP:
+		case WM_ENTERSIZEMOVE:
+		case WM_EXITSIZEMOVE:
+			ResizeDiag::LogCaptureMessage(
+				"secondary-pre",
+				hWnd,
+				uMsg,
+				wParam,
+				lParam);
+			break;
+		}
+#endif
+
 		const LRESULT result = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
+
+#if RESIZE_DIAG_ENABLED
+		switch (uMsg)
+		{
+		case WM_CAPTURECHANGED:
+		case WM_LBUTTONDOWN:
+		case WM_LBUTTONUP:
+		case WM_RBUTTONDOWN:
+		case WM_RBUTTONUP:
+		case WM_NCLBUTTONDOWN:
+		case WM_NCLBUTTONUP:
+		case WM_ENTERSIZEMOVE:
+		case WM_EXITSIZEMOVE:
+			ResizeDiag::LogCaptureMessage(
+				"secondary-post",
+				hWnd,
+				uMsg,
+				wParam,
+				lParam);
+			break;
+		}
+#endif
 
 		if (traceCursor)
 		{
@@ -217,19 +261,6 @@ namespace
 				previousResult = result;
 				havePrevious = true;
 			}
-		}
-		else if (traceCapture)
-		{
-			ResizeDiag::Log(
-				"Secondary WM_CAPTURECHANGED hwnd=%p tid=%lu "
-				"newCapture=%p cursor=%p->%p capture=%p->%p",
-				hWnd,
-				static_cast<unsigned long>(GetCurrentThreadId()),
-				reinterpret_cast<void*>(reinterpret_cast<HWND>(lParam)),
-				reinterpret_cast<void*>(cursorBefore),
-				reinterpret_cast<void*>(::GetCursor()),
-				captureBefore,
-				::GetCapture());
 		}
 
 		return result;
@@ -542,6 +573,13 @@ void App::ShutdownRenderResources()
 
 void App::RenderThreadMain()
 {
+
+#if RESIZE_DIAG_ENABLED
+	ResizeDiag::renderThreadId.store(
+		GetCurrentThreadId(),
+		std::memory_order_release);
+#endif
+
 	try
 	{
 		InitializeRenderResources();
@@ -685,6 +723,12 @@ void App::ShowRawInputWindow()
 
 int App::Go()
 {
+#if RESIZE_DIAG_ENABLED
+	ResizeDiag::uiThreadId.store(
+		GetCurrentThreadId(),
+		std::memory_order_release);
+#endif
+
 	auto renderReady = renderInitPromise.get_future();
 
 	renderStop.store(false, std::memory_order_release);
