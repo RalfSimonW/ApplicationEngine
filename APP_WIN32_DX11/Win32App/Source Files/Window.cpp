@@ -541,7 +541,7 @@ void Window::BeginWindowDrag()
 	GetCursorPos(&gDragStartCursor);
 	GetWindowRect(hWnd, &gDragStartWindow);
 
-	const HWND previousCapture = TraceSetCapture(hWnd, "WM_MOUSEMOVE-enter");
+	const HWND previousCapture = TraceSetCapture(hWnd, "BeginWindowDrag");
 #if RESIZE_DIAG_ENABLED
 	LogCaptureState("BeginWindowDrag", hWnd, previousCapture);
 #endif
@@ -884,7 +884,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 
 			if (!mouse.IsInWindow())
 			{
-				TraceSetCapture(hWnd, "WM_MOUSEMOVE-enter");
+				TraceSetCapture(hWnd, "CursorlessMouseEnter");
 				mouse.OnMouseEnter();
 				HideCursor();
 			}
