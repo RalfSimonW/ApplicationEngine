@@ -144,6 +144,8 @@ private:
 
 	bool inSizemove = false;
 
+	bool mouseLeaveTracking = false;
+
 	// Manual: duck.ai_2026-09-22_05-27-48.txt
 	bool gDragging = false;
 	POINT gDragStartCursor{};

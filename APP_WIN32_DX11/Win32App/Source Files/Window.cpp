@@ -810,6 +810,17 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 
 		break;
 
+	case WM_MOUSELEAVE:
+	{
+		mouseLeaveTracking = false;
+
+		if (mouse.IsInWindow())
+		{
+			mouse.OnMouseLeave();
+		}
+		break;
+	}
+
 	case WM_MOUSEMOVE:
 	{
 		const POINTS pt = MAKEPOINTS(lParam);
@@ -901,10 +912,23 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		// Keep the app's mouse handling in client coordinates.
 		if (pt.x >= 0 && pt.x < width && pt.y >= 0 && pt.y < height)
 		{
+			if (!mouseLeaveTracking)
+			{
+				TRACKMOUSEEVENT tme{};
+				tme.cbSize = static_cast<DWORD>(sizeof(tme));
+				tme.dwFlags = TME_LEAVE;
+				tme.hwndTrack = hWnd;
+
+				if (TrackMouseEvent(&tme))
+				{
+					mouseLeaveTracking = true;
+				}
+			}
+
 			mouse.OnMouseMove(pt.x, pt.y);
+
 			if (!mouse.IsInWindow())
 			{
-				TraceSetCapture(hWnd, "WM_MOUSEMOVE-enter");
 				mouse.OnMouseEnter();
 			}
 		}
@@ -919,7 +943,10 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			else
 			{
 				TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
-				mouse.OnMouseLeave();
+				if (mouse.IsInWindow())
+				{
+					mouse.OnMouseLeave();
+				}
 			}
 		}
 		break;
