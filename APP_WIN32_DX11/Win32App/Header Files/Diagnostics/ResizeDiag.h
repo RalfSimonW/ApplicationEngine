@@ -87,6 +87,109 @@ namespace ResizeDiag
 		OutputDebugStringA(line);
 	}
 
+	inline const char* HitTestName(LRESULT hitTest) noexcept
+	{
+		switch (hitTest)
+		{
+		case HTERROR:        return "HTERROR";
+		case HTTRANSPARENT:  return "HTTRANSPARENT";
+		case HTNOWHERE:      return "HTNOWHERE";
+		case HTCLIENT:       return "HTCLIENT";
+		case HTCAPTION:      return "HTCAPTION";
+		case HTSYSMENU:      return "HTSYSMENU";
+		case HTGROWBOX:      return "HTGROWBOX";
+		case HTMENU:         return "HTMENU";
+		case HTHSCROLL:      return "HTHSCROLL";
+		case HTVSCROLL:      return "HTVSCROLL";
+		case HTMINBUTTON:    return "HTMINBUTTON";
+		case HTMAXBUTTON:    return "HTMAXBUTTON";
+		case HTLEFT:         return "HTLEFT";
+		case HTRIGHT:        return "HTRIGHT";
+		case HTTOP:          return "HTTOP";
+		case HTTOPLEFT:      return "HTTOPLEFT";
+		case HTTOPRIGHT:     return "HTTOPRIGHT";
+		case HTBOTTOM:       return "HTBOTTOM";
+		case HTBOTTOMLEFT:   return "HTBOTTOMLEFT";
+		case HTBOTTOMRIGHT:  return "HTBOTTOMRIGHT";
+		case HTBORDER:       return "HTBORDER";
+		case HTCLOSE:        return "HTCLOSE";
+		case HTHELP:         return "HTHELP";
+		default:             return "HT_UNKNOWN";
+		}
+	}
+
+	inline const char* SizingEdgeName(WPARAM edge) noexcept
+	{
+		switch (edge)
+		{
+		case WMSZ_LEFT:        return "WMSZ_LEFT";
+		case WMSZ_RIGHT:       return "WMSZ_RIGHT";
+		case WMSZ_TOP:         return "WMSZ_TOP";
+		case WMSZ_TOPLEFT:     return "WMSZ_TOPLEFT";
+		case WMSZ_TOPRIGHT:    return "WMSZ_TOPRIGHT";
+		case WMSZ_BOTTOM:      return "WMSZ_BOTTOM";
+		case WMSZ_BOTTOMLEFT:  return "WMSZ_BOTTOMLEFT";
+		case WMSZ_BOTTOMRIGHT: return "WMSZ_BOTTOMRIGHT";
+		default:               return "WMSZ_UNKNOWN";
+		}
+	}
+
+	inline void LogMouseMessage(
+		const char* stage,
+		HWND hwnd,
+		UINT message,
+		WPARAM wParam,
+		LPARAM lParam)
+	{
+		POINT client{};
+		POINT screen{};
+
+		if (message == WM_MOUSEMOVE)
+		{
+			client.x = static_cast<SHORT>(LOWORD(lParam));
+			client.y = static_cast<SHORT>(HIWORD(lParam));
+			screen = client;
+			::ClientToScreen(hwnd, &screen);
+		}
+		else if (message == WM_MOUSELEAVE)
+		{
+			::GetCursorPos(&screen);
+			client = screen;
+			::ScreenToClient(hwnd, &client);
+		}
+		else
+		{
+			return;
+		}
+
+		RECT outer{};
+		RECT clientRect{};
+		::GetWindowRect(hwnd, &outer);
+		::GetClientRect(hwnd, &clientRect);
+
+		Log(
+			"MouseTrace %s hwnd=%p tid=%lu msg=0x%04X "
+			"client=(%ld,%ld) clientSize=%ldx%ld "
+			"screen=(%ld,%ld) outer=(%ld,%ld)-(%ld,%ld) "
+			"buttons=0x%llX capture=%p",
+			stage ? stage : "unknown",
+			hwnd,
+			static_cast<unsigned long>(::GetCurrentThreadId()),
+			static_cast<unsigned int>(message),
+			client.x,
+			client.y,
+			clientRect.right - clientRect.left,
+			clientRect.bottom - clientRect.top,
+			screen.x,
+			screen.y,
+			outer.left,
+			outer.top,
+			outer.right,
+			outer.bottom,
+			static_cast<unsigned long long>(wParam),
+			::GetCapture());
+	}
+
 	inline void LogCursorEvent(
 		const char* stage,
 		HWND hwnd,
