@@ -53,6 +53,15 @@ namespace
 	{
 		auto* app = reinterpret_cast<App*>(refData);
 
+		static thread_local HWND sizingLoopHwnd = nullptr;
+
+		if (uMsg == WM_ENTERSIZEMOVE)
+		{
+			sizingLoopHwnd = hWnd;
+			SetTimer(hWnd, kViewportResizeTimerId, 16, nullptr);
+		}
+
+
 		if (uMsg == WM_ERASEBKGND)
 		{
 			return 1; // The DX11 swap chain supplies the window contents.
@@ -112,6 +121,59 @@ namespace
 		}
 
 #if RESIZE_DIAG_ENABLED
+		const auto logSizingDetails = [&](const char* stage)
+			{
+				if (uMsg == WM_SYSCOMMAND)
+				{
+					const UINT command = static_cast<UINT>(wParam) & 0xFFF0u;
+					if (command == SC_SIZE || command == SC_MOVE)
+					{
+						ResizeDiag::Log(
+							"ViewportSize %s hwnd=%p tid=%lu msg=WM_SYSCOMMAND command=0x%04X",
+							stage,
+							hWnd,
+							static_cast<unsigned long>(GetCurrentThreadId()),
+							static_cast<unsigned int>(command));
+					}
+				}
+				else if (uMsg == WM_SIZING)
+				{
+					const RECT* rect = reinterpret_cast<const RECT*>(lParam);
+					if (rect)
+					{
+						ResizeDiag::Log(
+							"ViewportSize %s hwnd=%p tid=%lu msg=WM_SIZING edge=%llu "
+							"rect=(%ld,%ld)-(%ld,%ld)",
+							stage,
+							hWnd,
+							static_cast<unsigned long>(GetCurrentThreadId()),
+							static_cast<unsigned long long>(wParam),
+							rect->left, rect->top, rect->right, rect->bottom);
+					}
+				}
+				else if (sizingLoopHwnd == hWnd &&
+					(uMsg == WM_WINDOWPOSCHANGING || uMsg == WM_WINDOWPOSCHANGED))
+				{
+					const WINDOWPOS* pos = reinterpret_cast<const WINDOWPOS*>(lParam);
+					if (pos)
+					{
+						ResizeDiag::Log(
+							"ViewportSize %s hwnd=%p tid=%lu msg=0x%04X "
+							"x=%d y=%d cx=%d cy=%d flags=0x%08X",
+							stage,
+							hWnd,
+							static_cast<unsigned long>(GetCurrentThreadId()),
+							static_cast<unsigned int>(uMsg),
+							pos->x, pos->y, pos->cx, pos->cy,
+							static_cast<unsigned int>(pos->flags));
+					}
+				}
+			};
+
+		logSizingDetails("pre");
+#endif
+
+#if RESIZE_DIAG_ENABLED
 		switch (uMsg)
 		{
 		case WM_CAPTURECHANGED:
@@ -136,6 +198,10 @@ namespace
 		const LRESULT result = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
 
 #if RESIZE_DIAG_ENABLED
+		logSizingDetails("post");
+#endif
+
+#if RESIZE_DIAG_ENABLED
 		switch (uMsg)
 		{
 		case WM_CAPTURECHANGED:
@@ -156,6 +222,12 @@ namespace
 			break;
 		}
 #endif
+
+		if (uMsg == WM_EXITSIZEMOVE || uMsg == WM_NCDESTROY)
+		{
+			if (sizingLoopHwnd == hWnd)
+				sizingLoopHwnd = nullptr;
+		}
 
 		if (traceCursor)
 		{
