@@ -86,6 +86,7 @@ namespace
 		return released;
 	}
 
+#if RESIZE_DIAG_ENABLED
 	static const char* InputMessageName(UINT msg)
 	{
 		switch (msg)
@@ -98,7 +99,9 @@ namespace
 		default:                 return nullptr;
 		}
 	}
+#endif
 
+#if RESIZE_DIAG_ENABLED
 	static void TraceWindowInput(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	{
 		const char* name = InputMessageName(msg);
@@ -155,9 +158,10 @@ namespace
 		}
 
 		// Use the string-taking form of the ResizeDiag::Log you added in Step 1.
-		ResizeDiag::Log(line.str().c_str());
+		const std::string message = line.str();
+		ResizeDiag::Log("%s", message.c_str());
 	}
-
+#endif
 }
 
 // Window class stuff
@@ -725,9 +729,9 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			lParam);
 		break;
 	}
-#endif
 
 	TraceWindowInput(hWnd, msg, wParam, lParam);
+#endif
 
 	switch (msg)
 	{

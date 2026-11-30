@@ -114,7 +114,6 @@ namespace
 			}
 		}
 
-#if RESIZE_DIAG_ENABLED
 		const auto logSizingDetails = [&](const char* stage)
 			{
 				if (uMsg == WM_SYSCOMMAND)
@@ -122,12 +121,14 @@ namespace
 					const UINT command = static_cast<UINT>(wParam) & 0xFFF0u;
 					if (command == SC_SIZE || command == SC_MOVE)
 					{
+#if RESIZE_DIAG_ENABLED
 						ResizeDiag::Log(
 							"ViewportSize %s hwnd=%p tid=%lu msg=WM_SYSCOMMAND command=0x%04X",
 							stage,
 							hWnd,
 							static_cast<unsigned long>(GetCurrentThreadId()),
 							static_cast<unsigned int>(command));
+#endif
 					}
 				}
 				else if (uMsg == WM_SIZING)
@@ -135,6 +136,7 @@ namespace
 					const RECT* rect = reinterpret_cast<const RECT*>(lParam);
 					if (rect)
 					{
+#if RESIZE_DIAG_ENABLED
 						ResizeDiag::Log(
 							"ViewportSize %s hwnd=%p tid=%lu msg=WM_SIZING edge=%llu "
 							"rect=(%ld,%ld)-(%ld,%ld)",
@@ -143,6 +145,7 @@ namespace
 							static_cast<unsigned long>(GetCurrentThreadId()),
 							static_cast<unsigned long long>(wParam),
 							rect->left, rect->top, rect->right, rect->bottom);
+#endif
 					}
 				}
 				else if (sizingLoopHwnd == hWnd &&
@@ -151,6 +154,7 @@ namespace
 					const WINDOWPOS* pos = reinterpret_cast<const WINDOWPOS*>(lParam);
 					if (pos)
 					{
+#if RESIZE_DIAG_ENABLED
 						ResizeDiag::Log(
 							"ViewportSize %s hwnd=%p tid=%lu msg=0x%04X "
 							"x=%d y=%d cx=%d cy=%d flags=0x%08X",
@@ -160,14 +164,13 @@ namespace
 							static_cast<unsigned int>(uMsg),
 							pos->x, pos->y, pos->cx, pos->cy,
 							static_cast<unsigned int>(pos->flags));
+#endif
 					}
 				}
 			};
 
 		logSizingDetails("pre");
-#endif
 
-#if RESIZE_DIAG_ENABLED
 		switch (uMsg)
 		{
 		case WM_CAPTURECHANGED:
@@ -179,23 +182,21 @@ namespace
 		case WM_NCLBUTTONUP:
 		case WM_ENTERSIZEMOVE:
 		case WM_EXITSIZEMOVE:
+#if RESIZE_DIAG_ENABLED
 			ResizeDiag::LogCaptureMessage(
 				"secondary-pre",
 				hWnd,
 				uMsg,
 				wParam,
 				lParam);
+#endif
 			break;
 		}
-#endif
 
 		const LRESULT result = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
 
-#if RESIZE_DIAG_ENABLED
 		logSizingDetails("post");
-#endif
 
-#if RESIZE_DIAG_ENABLED
 		switch (uMsg)
 		{
 		case WM_CAPTURECHANGED:
@@ -207,15 +208,16 @@ namespace
 		case WM_NCLBUTTONUP:
 		case WM_ENTERSIZEMOVE:
 		case WM_EXITSIZEMOVE:
+#if RESIZE_DIAG_ENABLED
 			ResizeDiag::LogCaptureMessage(
 				"secondary-post",
 				hWnd,
 				uMsg,
 				wParam,
 				lParam);
+#endif
 			break;
 		}
-#endif
 
 		if (uMsg == WM_EXITSIZEMOVE || uMsg == WM_NCDESTROY)
 		{
@@ -227,7 +229,7 @@ namespace
 		{
 			const HCURSOR cursorAfter = ::GetCursor();
 			const HWND captureAfter = ::GetCapture();
-
+#if RESIZE_DIAG_ENABLED
 			ResizeDiag::Log(
 				"Secondary WM_SETCURSOR hwnd=%p tid=%lu "
 				"hitTest=%u mouseMsg=%u "
@@ -243,6 +245,7 @@ namespace
 				cursorAfter == ::LoadCursor(nullptr, IDC_WAIT) ? 1 : 0,
 				captureBefore,
 				captureAfter);
+#endif
 		}
 		else if (traceHitTest)
 		{
@@ -299,6 +302,7 @@ namespace
 
 			if (changed)
 			{
+#if RESIZE_DIAG_ENABLED
 				ResizeDiag::Log(
 					"Secondary WM_NCHITTEST hwnd=%p tid=%lu mainTid=%lu "
 					"viewportId=%u flags=0x%08X noInputs=%d "
@@ -319,6 +323,7 @@ namespace
 					static_cast<long>(rect.right),
 					static_cast<long>(rect.bottom),
 					static_cast<long long>(result));
+#endif
 
 				previousHwnd = hWnd;
 				previousFlags = viewportFlags;
@@ -330,6 +335,7 @@ namespace
 		}
 
 		return result;
+
 	}
 }
 

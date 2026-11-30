@@ -894,6 +894,7 @@ void Graphics::Present(bool vsync)
 		0
 	);
 
+#if RESIZE_DIAG_ENABLED
 	m_lastPresentDurationUs =
 		static_cast<unsigned long long>(
 			std::chrono::duration_cast<std::chrono::microseconds>(
@@ -901,7 +902,6 @@ void Graphics::Present(bool vsync)
 			).count()
 			);
 
-#if RESIZE_DIAG_ENABLED
 	ResizeDiag::presentCount.fetch_add(
 		1,
 		std::memory_order_relaxed
@@ -970,19 +970,15 @@ void Graphics::Begin() {
 	m_lastSceneResizeCalled = false;
 
 	const auto gpuPollStart = std::chrono::steady_clock::now();
-#endif
 
-#if RESIZE_DIAG_ENABLED
 	PollGpuTimingQueries(); // Every frame; never wait for results.
-#endif
 
-#if RESIZE_DIAG_ENABLED
 	m_lastGpuQueryPollDurationUs =
 		static_cast<unsigned long long>(
 			std::chrono::duration_cast<std::chrono::microseconds>(
 				std::chrono::steady_clock::now() - gpuPollStart
 			).count());
-#endif
+
 
 	// Apply a pending resize outside the window procedure.
 	if (!g_minimized && g_pendingWidth > 0 && g_pendingHeight > 0)
@@ -1022,6 +1018,7 @@ void Graphics::Begin() {
 			}
 		}
 	}
+#endif
 
 #if RESIZE_DIAG_ENABLED
 	// Start after resize work, before the frame's first GPU rendering command.
