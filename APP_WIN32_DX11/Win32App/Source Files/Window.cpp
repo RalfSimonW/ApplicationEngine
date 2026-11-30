@@ -8,6 +8,10 @@
 #include <iostream>
 #include <vector>
 
+#include <sstream>
+#include <string>
+#include <windowsx.h> // GET_X_LPARAM / GET_Y_LPARAM
+
 namespace
 {
 	constexpr UINT_PTR kResizeDiagEndTimerId = 2;
@@ -80,6 +84,78 @@ namespace
 #endif
 
 		return released;
+	}
+
+	static const char* InputMessageName(UINT msg)
+	{
+		switch (msg)
+		{
+		case WM_NCHITTEST:       return "WM_NCHITTEST";
+		case WM_SIZING:          return "WM_SIZING";
+		case WM_MOUSEMOVE:       return "WM_MOUSEMOVE";
+		case WM_MOUSELEAVE:      return "WM_MOUSELEAVE";
+		case WM_CAPTURECHANGED:  return "WM_CAPTURECHANGED";
+		default:                 return nullptr;
+		}
+	}
+
+	static void TraceWindowInput(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+	{
+		const char* name = InputMessageName(msg);
+		if (!name)
+			return;
+
+		// WM_MOUSEMOVE can arrive very frequently. Keep enough samples to see
+		// whether input is reaching the main or floating HWND.
+		if (msg == WM_MOUSEMOVE)
+		{
+			static thread_local ULONGLONG lastMouseMoveLog = 0;
+			const ULONGLONG now = GetTickCount64();
+
+			if (now - lastMouseMoveLog < 100)
+				return;
+
+			lastMouseMoveLog = now;
+		}
+
+		std::ostringstream line;
+		line << "INPUT"
+			<< " msg=" << name
+			<< " hwnd=0x" << std::hex
+			<< reinterpret_cast<uintptr_t>(hwnd)
+			<< " capture=0x"
+			<< reinterpret_cast<uintptr_t>(GetCapture());
+
+		if (msg == WM_NCHITTEST)
+		{
+			// WM_NCHITTEST coordinates are in screen coordinates.
+			line << " screen=("
+				<< std::dec << GET_X_LPARAM(lParam) << ","
+				<< GET_Y_LPARAM(lParam) << ")";
+		}
+		else if (msg == WM_MOUSEMOVE)
+		{
+			// WM_MOUSEMOVE coordinates are client-relative.
+			line << " client=("
+				<< std::dec << GET_X_LPARAM(lParam) << ","
+				<< GET_Y_LPARAM(lParam) << ")"
+				<< " buttons=0x" << std::hex << wParam;
+		}
+		else if (msg == WM_SIZING && lParam != 0)
+		{
+			const RECT* rect = reinterpret_cast<const RECT*>(lParam);
+			line << " edge=" << std::dec << wParam
+				<< " rect=(" << rect->left << "," << rect->top
+				<< ")-(" << rect->right << "," << rect->bottom << ")";
+		}
+		else if (msg == WM_CAPTURECHANGED)
+		{
+			line << " newCapture=0x"
+				<< reinterpret_cast<uintptr_t>(reinterpret_cast<HWND>(lParam));
+		}
+
+		// Use the string-taking form of the ResizeDiag::Log you added in Step 1.
+		ResizeDiag::Log(line.str().c_str());
 	}
 
 }
@@ -650,6 +726,8 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		break;
 	}
 #endif
+
+	TraceWindowInput(hWnd, msg, wParam, lParam);
 
 	switch (msg)
 	{
