@@ -580,8 +580,8 @@ void Window::EndWindowDrag()
 	const HWND captureBefore = GetCapture();
 	gDragging = false;
 
-	if (GetCapture())
-		TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
+	if (captureBefore == hWnd)
+		TraceReleaseCapture("EndWindowDrag");
 
 #if RESIZE_DIAG_ENABLED
 	LogCaptureState("EndWindowDrag", hWnd, captureBefore);
@@ -942,7 +942,8 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			// Button up -> release capture / log event for leaving.
 			else
 			{
-				TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
+				if (GetCapture() == hWnd)
+					TraceReleaseCapture("WM_MOUSEMOVE-outside-no-buttons");
 				if (mouse.IsInWindow())
 				{
 					mouse.OnMouseLeave();
