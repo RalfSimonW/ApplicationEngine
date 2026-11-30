@@ -963,16 +963,15 @@ void Graphics::Shutdown() {
 } // Shutdown
 
 void Graphics::Begin() {
-
-#if RESIZE_DIAG_ENABLED
 	m_lastMainResizeDurationUs = 0;
 	m_lastSceneResizeDurationUs = 0;
 	m_lastSceneResizeCalled = false;
 
 	const auto gpuPollStart = std::chrono::steady_clock::now();
 
+#if RESIZE_DIAG_ENABLED
 	PollGpuTimingQueries(); // Every frame; never wait for results.
-
+#endif
 	m_lastGpuQueryPollDurationUs =
 		static_cast<unsigned long long>(
 			std::chrono::duration_cast<std::chrono::microseconds>(
@@ -1018,7 +1017,6 @@ void Graphics::Begin() {
 			}
 		}
 	}
-#endif
 
 #if RESIZE_DIAG_ENABLED
 	// Start after resize work, before the frame's first GPU rendering command.

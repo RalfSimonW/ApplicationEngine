@@ -200,18 +200,18 @@ private:
 		
 	std::optional<bool> consoleOpen = false;
 
-#if RESIZE_DIAG_ENABLED
 	std::chrono::steady_clock::time_point m_lastInteractiveResizeApply{};
 	bool m_hasInteractiveResizeApplied = false;
-
-	unsigned long long m_lastPresentDurationUs = 0;
-	unsigned long long m_lastMainDrawDurationUs = 0;
-	unsigned long long m_lastPlatformWindowsDurationUs = 0;
 
 	unsigned long long m_lastMainResizeDurationUs = 0;
 	unsigned long long m_lastSceneResizeDurationUs = 0;
 	bool m_lastSceneResizeCalled = false;
 	unsigned long long m_lastGpuQueryPollDurationUs = 0;
+
+#if RESIZE_DIAG_ENABLED
+	unsigned long long m_lastPresentDurationUs = 0;
+	unsigned long long m_lastMainDrawDurationUs = 0;
+	unsigned long long m_lastPlatformWindowsDurationUs = 0;
 #endif
 
 #if RESIZE_DIAG_ENABLED
