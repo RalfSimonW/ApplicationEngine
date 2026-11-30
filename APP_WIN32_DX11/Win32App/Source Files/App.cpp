@@ -55,19 +55,13 @@ namespace
 
 		static thread_local HWND sizingLoopHwnd = nullptr;
 
-		if (uMsg == WM_ENTERSIZEMOVE)
-		{
-			sizingLoopHwnd = hWnd;
-			SetTimer(hWnd, kViewportResizeTimerId, 16, nullptr);
-		}
-
-
 		if (uMsg == WM_ERASEBKGND)
 		{
 			return 1; // The DX11 swap chain supplies the window contents.
 		}
 		else if (uMsg == WM_ENTERSIZEMOVE)
 		{
+			sizingLoopHwnd = hWnd;
 			SetTimer(hWnd, kViewportResizeTimerId, 16, nullptr);
 		}
 		else if (uMsg == WM_TIMER && wParam == kViewportResizeTimerId)
