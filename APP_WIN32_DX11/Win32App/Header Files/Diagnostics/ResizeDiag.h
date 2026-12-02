@@ -143,11 +143,12 @@ namespace ResizeDiag
 	{
 		POINT client{};
 		POINT screen{};
-		const bool isNonClient =
+		const bool isNonClient = message == WM_NCHITTEST ||	
 			message == WM_NCLBUTTONDOWN || message == WM_NCLBUTTONUP;
 
 		switch (message)
 		{
+		case WM_NCHITTEST:
 		case WM_MOUSEMOVE:
 		case WM_LBUTTONDOWN:
 		case WM_LBUTTONUP:
