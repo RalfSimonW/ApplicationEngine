@@ -28,6 +28,7 @@ namespace
 	constexpr UINT_PTR kViewportSubclassId = 0xDA10;
 	constexpr UINT_PTR kViewportResizeTimerId = 0xDA11;
 
+#if RESIZE_DIAG_ENABLED
 	ImGuiViewport* FindViewportForHwnd(HWND hwnd)
 	{
 		if (ImGui::GetCurrentContext() == nullptr)
@@ -42,6 +43,7 @@ namespace
 		}
 		return nullptr;
 	}
+#endif
 
 	LRESULT CALLBACK ViewportSizingProc(
 		HWND hWnd,
@@ -53,7 +55,9 @@ namespace
 	{
 		auto* app = reinterpret_cast<App*>(refData);
 
+#if RESIZE_DIAG_ENABLED 
 		thread_local HWND sizingLoopHwnd = nullptr;
+#endif
 
 		if (uMsg == WM_ERASEBKGND)
 		{
@@ -86,6 +90,7 @@ namespace
 			RemoveWindowSubclass(hWnd, ViewportSizingProc, subclassId);
 		}
 
+#if RESIZE_DIAG_ENABLED
 		const bool traceCursor = (uMsg == WM_SETCURSOR);
 		const bool traceHitTest = (uMsg == WM_NCHITTEST);
 		const bool traceCapture = (uMsg == WM_CAPTURECHANGED);
@@ -198,9 +203,11 @@ namespace
 #endif
 			break;
 		}
+#endif
 
 		const LRESULT result = ::DefSubclassProc(hWnd, uMsg, wParam, lParam);
 
+#if RESIZE_DIAG_ENABLED
 		logSizingDetails("post");
 
 		switch (uMsg)
@@ -339,6 +346,7 @@ namespace
 				havePrevious = true;
 			}
 		}
+#endif
 
 		return result;
 

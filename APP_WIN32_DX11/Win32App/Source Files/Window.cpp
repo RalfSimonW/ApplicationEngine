@@ -14,8 +14,10 @@
 
 namespace
 {
+#if RESIZE_DIAG_ENABLED
 	constexpr UINT_PTR kResizeDiagEndTimerId = 2;
 	constexpr UINT kResizeDiagSettleDelayMs = 250;
+#endif
 
 #if RESIZE_DIAG_ENABLED
 	void LogCaptureState(
@@ -760,7 +762,10 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		break;
 
 	case WM_ENTERSIZEMOVE:
+
+#if RESIZE_DIAG_ENABLED
 		KillTimer(hWnd, kResizeDiagEndTimerId);
+#endif
 
 #if RESIZE_DIAG_ENABLED
 		ResizeDiag::ResetResizeMeasurements();
@@ -791,16 +796,20 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			true
 		);
 		
+#if RESIZE_DIAG_ENABLED
 		SetTimer(
 			hWnd,
 			kResizeDiagEndTimerId,
 			kResizeDiagSettleDelayMs,
 			nullptr
 		);
+#endif
 
 		break;
 
 	case WM_TIMER:
+
+#if RESIZE_DIAG_ENABLED
 		if (wParam == kResizeDiagEndTimerId)
 		{
 			KillTimer(hWnd, kResizeDiagEndTimerId);
@@ -811,6 +820,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 
 			return 0;
 		}
+#endif
 
 		if (inSizemove && wParam == 1)
 			RedrawWindow(hWnd, nullptr, nullptr, RDW_INTERNALPAINT);
