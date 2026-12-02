@@ -43,6 +43,39 @@ namespace
 		}
 		return nullptr;
 	}
+
+	static bool IsDragTraceMessage(UINT msg)
+	{
+		switch (msg)
+		{
+		case WM_NCLBUTTONDOWN:
+		case WM_NCLBUTTONUP:
+		case WM_LBUTTONDOWN:
+		case WM_LBUTTONUP:
+		case WM_MOUSEMOVE:
+		case WM_CAPTURECHANGED:
+		case WM_CANCELMODE:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	static void LogDragTrace(const char* stage, HWND hwnd, UINT msg)
+	{
+		POINT cursor{};
+		GetCursorPos(&cursor);
+
+		ResizeDiag::Log(
+			"DRAG %s msg=0x%04X hwnd=%p tid=%lu capture=%p screen=(%ld,%ld)",
+			stage,
+			msg,
+			hwnd,
+			GetCurrentThreadId(),
+			GetCapture(),
+			cursor.x,
+			cursor.y);
+	}
 #endif
 
 	LRESULT CALLBACK ViewportSizingProc(
@@ -54,6 +87,11 @@ namespace
 		DWORD_PTR refData)
 	{
 		auto* app = reinterpret_cast<App*>(refData);
+
+#if RESIZE_DIAG_ENABLED 
+		if (IsDragTraceMessage(uMsg))
+			LogDragTrace("secondary-pre", hWnd, uMsg);
+#endif
 
 #if RESIZE_DIAG_ENABLED 
 		thread_local HWND sizingLoopHwnd = nullptr;
