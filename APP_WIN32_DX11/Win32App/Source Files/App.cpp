@@ -180,6 +180,20 @@ namespace
 				}
 			};
 
+#if RESIZE_DIAG_ENABLED
+		if (uMsg == WM_MOUSELEAVE ||
+			(uMsg == WM_MOUSEMOVE &&
+				(wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) != 0))
+		{
+			ResizeDiag::LogMouseMessage(
+				"secondary-pre",
+				hWnd,
+				uMsg,
+				wParam,
+				lParam);
+		}
+#endif
+
 		logSizingDetails("pre");
 
 		switch (uMsg)
