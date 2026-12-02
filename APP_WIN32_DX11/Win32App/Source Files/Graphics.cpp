@@ -1075,7 +1075,7 @@ void Graphics::ShowScene()
 			availableSize.x / width,
 			availableSize.y / height);
 
-		// Want the scene to fill the panel instead, cap—the upscaling is then expected.
+		// Want the scene to fill the panel instead, cap-the upscaling is then expected.
 		const float scale = std::min(fitScale, 1.0f); // Don't upscale
 		const ImVec2 imageSize(width * scale, height * scale);
 
