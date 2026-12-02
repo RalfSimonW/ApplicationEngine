@@ -758,6 +758,39 @@ void Graphics::RenderFrameEnd()
 
 	ImGui::Render();
 
+#if RESIZE_DIAG_ENABLED
+	{
+		static auto lastBackBufferDiag =
+			std::chrono::steady_clock::time_point{};
+
+		const auto now = std::chrono::steady_clock::now();
+		if (now - lastBackBufferDiag >= std::chrono::milliseconds(500))
+		{
+			lastBackBufferDiag = now;
+
+			D3D11_TEXTURE2D_DESC backBufferDesc{};
+			cpBackBufferSceneTexture->GetDesc(&backBufferDesc);
+
+			ImDrawData* mainDrawData = ImGui::GetDrawData();
+
+			RECT clientRect{};
+			GetClientRect(hWindow, &clientRect);
+
+			ResizeDiag::Log(
+				"Main framebuffer check: backBuffer=%ux%u "
+				"client=%ldx%ld display=%.1fx%.1f fbScale=%.2fx%.2f",
+				backBufferDesc.Width,
+				backBufferDesc.Height,
+				clientRect.right - clientRect.left,
+				clientRect.bottom - clientRect.top,
+				mainDrawData->DisplaySize.x,
+				mainDrawData->DisplaySize.y,
+				mainDrawData->FramebufferScale.x,
+				mainDrawData->FramebufferScale.y);
+		}
+	}
+#endif
+
 	ImGui_ImplDX11_RenderDrawData(
 		ImGui::GetDrawData()
 	);
