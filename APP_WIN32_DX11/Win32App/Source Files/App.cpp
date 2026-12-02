@@ -219,9 +219,17 @@ namespace
 			};
 
 #if RESIZE_DIAG_ENABLED
-		if (uMsg == WM_MOUSELEAVE ||
-			(uMsg == WM_MOUSEMOVE &&
-				(wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) != 0))
+		const bool traceMouseMessage =
+			uMsg == WM_MOUSEMOVE ||
+			uMsg == WM_MOUSELEAVE ||
+			uMsg == WM_LBUTTONDOWN ||
+			uMsg == WM_LBUTTONUP ||
+			uMsg == WM_NCLBUTTONDOWN ||
+			uMsg == WM_NCLBUTTONUP ||
+			uMsg == WM_CAPTURECHANGED ||
+			uMsg == WM_CANCELMODE;
+
+		if (traceMouseMessage)
 		{
 			ResizeDiag::LogMouseMessage(
 				"secondary-pre",

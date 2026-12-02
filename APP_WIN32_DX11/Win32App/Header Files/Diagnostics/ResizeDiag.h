@@ -143,22 +143,41 @@ namespace ResizeDiag
 	{
 		POINT client{};
 		POINT screen{};
+		const bool isNonClient =
+			message == WM_NCLBUTTONDOWN || message == WM_NCLBUTTONUP;
 
-		if (message == WM_MOUSEMOVE)
+		switch (message)
 		{
-			client.x = static_cast<SHORT>(LOWORD(lParam));
-			client.y = static_cast<SHORT>(HIWORD(lParam));
-			screen = client;
-			::ClientToScreen(hwnd, &screen);
-		}
-		else if (message == WM_MOUSELEAVE)
-		{
+		case WM_MOUSEMOVE:
+		case WM_LBUTTONDOWN:
+		case WM_LBUTTONUP:
+		case WM_NCLBUTTONDOWN:
+		case WM_NCLBUTTONUP:
+			if (isNonClient)
+			{
+				screen.x = static_cast<SHORT>(LOWORD(lParam));
+				screen.y = static_cast<SHORT>(HIWORD(lParam));
+				client = screen;
+				::ScreenToClient(hwnd, &client);
+			}
+			else
+			{
+				client.x = static_cast<SHORT>(LOWORD(lParam));
+				client.y = static_cast<SHORT>(HIWORD(lParam));
+				screen = client;
+				::ClientToScreen(hwnd, &screen);
+			}
+			break;
+
+		case WM_MOUSELEAVE:
+		case WM_CAPTURECHANGED:
+		case WM_CANCELMODE:
 			::GetCursorPos(&screen);
 			client = screen;
 			::ScreenToClient(hwnd, &client);
-		}
-		else
-		{
+			break;
+
+		default:
 			return;
 		}
 
