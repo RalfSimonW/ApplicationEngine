@@ -53,7 +53,7 @@ namespace
 	{
 		auto* app = reinterpret_cast<App*>(refData);
 
-		static thread_local HWND sizingLoopHwnd = nullptr;
+		thread_local HWND sizingLoopHwnd = nullptr;
 
 		if (uMsg == WM_ERASEBKGND)
 		{
@@ -61,7 +61,9 @@ namespace
 		}
 		else if (uMsg == WM_ENTERSIZEMOVE)
 		{
+#if RESIZE_DIAG_ENABLED
 			sizingLoopHwnd = hWnd;
+#endif
 			SetTimer(hWnd, kViewportResizeTimerId, 16, nullptr);
 		}
 		else if (uMsg == WM_TIMER && wParam == kViewportResizeTimerId)
@@ -73,6 +75,10 @@ namespace
 		else if (uMsg == WM_EXITSIZEMOVE)
 		{
 			KillTimer(hWnd, kViewportResizeTimerId);
+#if RESIZE_DIAG_ENABLED
+			if (sizingLoopHwnd == hWnd)
+				sizingLoopHwnd = nullptr;
+#endif
 		}
 		else if (uMsg == WM_NCDESTROY)
 		{
