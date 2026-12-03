@@ -272,6 +272,17 @@ namespace
 #if RESIZE_DIAG_ENABLED
 		logSizingDetails("post");
 
+		if (uMsg == WM_NCHITTEST)
+		{
+			ResizeDiag::Log(
+				"HitTestResult hwnd=%p tid=%lu screen=(%d,%d) result=%lld",
+				hWnd,
+				static_cast<unsigned long>(GetCurrentThreadId()),
+				static_cast<int>(static_cast<short>(LOWORD(lParam))),
+				static_cast<int>(static_cast<short>(HIWORD(lParam))),
+				static_cast<long long>(result));
+		}
+
 		if (traceMouseMessage)
 		{
 			ResizeDiag::LogMouseMessage(
@@ -416,6 +427,27 @@ namespace
 				previousMainThreadId = mainThreadId;
 				previousResult = result;
 				havePrevious = true;
+			}
+		}
+#endif
+
+#if RESIZE_DIAG_ENABLED
+		if (uMsg == WM_NCHITTEST && result == HTTRANSPARENT &&
+			ImGui::GetCurrentContext() != nullptr)
+		{
+			ImGuiViewport* viewport = FindViewportForHwnd(hWnd);
+
+			if (viewport != nullptr &&
+				(viewport->Flags & ImGuiViewportFlags_NoInputs) == 0)
+			{
+				ResizeDiag::Log(
+					"HitTest override hwnd=%p result=HTTRANSPARENT->HTCLIENT "
+					"viewportId=%u flags=0x%08X",
+					hWnd,
+					static_cast<unsigned int>(viewport->ID),
+					static_cast<unsigned int>(viewport->Flags));
+
+				return HTCLIENT;
 			}
 		}
 #endif
