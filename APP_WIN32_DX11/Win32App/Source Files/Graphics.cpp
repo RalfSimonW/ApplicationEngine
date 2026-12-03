@@ -1097,6 +1097,29 @@ void Graphics::End() {
 void Graphics::ShowScene()
 {
 	ImGui::Begin("Scene");
+
+#if RESIZE_DIAG_ENABLED
+	if (ImGuiViewport* sceneViewport = ImGui::GetWindowViewport())
+	{
+		const ImGuiViewportFlags flags = sceneViewport->Flags;
+
+		static ImGuiID lastLoggedId = 0;
+		static ImGuiViewportFlags lastLoggedFlags = static_cast<ImGuiViewportFlags>(-1);
+
+		if (sceneViewport->ID != lastLoggedId || flags != lastLoggedFlags)
+		{
+			ResizeDiag::Log(
+				"ShowScene viewportId=%u flags=0x%08X noInputs=%d",
+				static_cast<unsigned int>(sceneViewport->ID),
+				static_cast<unsigned int>(flags),
+				(flags & ImGuiViewportFlags_NoInputs) != 0);
+
+			lastLoggedId = sceneViewport->ID;
+			lastLoggedFlags = flags;
+		}
+	}
+#endif
+
 	ImVec2 availableSize = ImGui::GetContentRegionAvail();
 	if (SceneSRV.Get() && SceneWidth > 0 && SceneHeight > 0 &&
 		availableSize.x > 0.0f && availableSize.y > 0.0f)
