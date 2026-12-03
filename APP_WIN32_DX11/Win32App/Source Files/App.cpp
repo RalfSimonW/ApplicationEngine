@@ -444,8 +444,10 @@ namespace
 		{
 			ImGuiViewport* viewport = FindViewportForHwnd(hWnd);
 
-			if (viewport != nullptr &&
-				(viewport->Flags & ImGuiViewportFlags_NoInputs) == 0)
+			if (viewport != nullptr && 
+				viewport->ID == 2522706610u
+				// (viewport->Flags & ImGuiViewportFlags_NoInputs) == 0
+				)
 			{
 				ResizeDiag::Log(
 					"HitTest override hwnd=%p result=HTTRANSPARENT->HTCLIENT "
