@@ -272,8 +272,15 @@ namespace
 #if RESIZE_DIAG_ENABLED
 		logSizingDetails("post");
 
-		if (uMsg == WM_NCHITTEST)
+		static HWND lastHitTestHwnd = nullptr;
+		static LRESULT lastHitTestResult = LONG_MIN;
+
+		if (uMsg == WM_NCHITTEST &&
+			(hWnd != lastHitTestHwnd || result != lastHitTestResult))
 		{
+			lastHitTestHwnd = hWnd;
+			lastHitTestResult = result;
+
 			ResizeDiag::Log(
 				"HitTestResult hwnd=%p tid=%lu screen=(%d,%d) result=%lld",
 				hWnd,
