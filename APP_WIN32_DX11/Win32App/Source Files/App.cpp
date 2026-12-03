@@ -48,7 +48,7 @@ namespace
 	{
 		switch (msg)
 		{
-		case WM_NCHITTEST:
+		// case WM_NCHITTEST:
 		case WM_NCLBUTTONDOWN:
 		case WM_NCLBUTTONUP:
 		case WM_LBUTTONDOWN:
@@ -221,7 +221,7 @@ namespace
 
 #if RESIZE_DIAG_ENABLED
 		const bool traceMouseMessage =
-			uMsg == WM_NCHITTEST ||
+			// uMsg == WM_NCHITTEST ||
 			uMsg == WM_MOUSEMOVE ||
 			uMsg == WM_MOUSELEAVE ||
 			uMsg == WM_LBUTTONDOWN ||
