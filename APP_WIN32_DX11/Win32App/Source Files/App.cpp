@@ -272,6 +272,16 @@ namespace
 #if RESIZE_DIAG_ENABLED
 		logSizingDetails("post");
 
+		if (traceMouseMessage)
+		{
+			ResizeDiag::LogMouseMessage(
+				"secondary-post",
+				hWnd,
+				uMsg,
+				wParam,
+				lParam);
+		}
+
 		switch (uMsg)
 		{
 		case WM_CAPTURECHANGED:
