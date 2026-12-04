@@ -43,6 +43,34 @@ namespace
 		return nullptr;
 	}
 
+	static bool IsMainWindowResizeHit(HWND mainHwnd, LPARAM lParam)
+	{
+		if (!mainHwnd || !IsWindow(mainHwnd))
+			return false;
+
+		// WM_NCHITTEST lParam contains screen coordinates.
+		const LRESULT hit = DefWindowProc(
+			mainHwnd,
+			WM_NCHITTEST,
+			0,
+			lParam);
+
+		switch (hit)
+		{
+		case HTLEFT:
+		case HTRIGHT:
+		case HTTOP:
+		case HTTOPLEFT:
+		case HTTOPRIGHT:
+		case HTBOTTOM:
+		case HTBOTTOMLEFT:
+		case HTBOTTOMRIGHT:
+			return true;
+		default:
+			return false;
+		}
+	}
+
 	static bool IsDragTraceMessage(UINT msg)
 	{
 		switch (msg)
@@ -437,16 +465,33 @@ namespace
 		}
 #endif
 
-		if (uMsg == WM_NCHITTEST && result == HTTRANSPARENT &&
+		if (uMsg == WM_NCHITTEST &&
+			result == HTTRANSPARENT &&
 			ImGui::GetCurrentContext() != nullptr)
 		{
 			ImGuiViewport* viewport = FindViewportForHwnd(hWnd);
 
-			if (viewport != nullptr && 
+			if (viewport != nullptr &&
 				viewport != ImGui::GetMainViewport() &&
-				(viewport->Flags & ImGuiViewportFlags_NoInputs) != 0
-				)
+				(viewport->Flags & ImGuiViewportFlags_NoInputs) != 0)
 			{
+				ImGuiViewport* mainViewport = ImGui::GetMainViewport();
+				HWND mainHwnd = mainViewport
+					? static_cast<HWND>(mainViewport->PlatformHandle)
+					: nullptr;
+
+				if (IsMainWindowResizeHit(mainHwnd, lParam))
+				{
+#if RESIZE_DIAG_ENABLED
+					ResizeDiag::Log(
+						"HitTest override preserved HTTRANSPARENT "
+						"for main resize edge secondaryHwnd=%p mainHwnd=%p",
+						hWnd,
+						mainHwnd);
+#endif
+					return HTTRANSPARENT;
+				}
+
 #if RESIZE_DIAG_ENABLED
 				ResizeDiag::Log(
 					"HitTest override hwnd=%p result=HTTRANSPARENT->HTCLIENT "
@@ -458,6 +503,7 @@ namespace
 				return HTCLIENT;
 			}
 		}
+
 
 		return result;
 
