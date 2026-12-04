@@ -225,7 +225,7 @@ namespace
 #endif
 					}
 				}
-				else if (sizingLoopHwnd == hWnd &&
+				else if ( // sizingLoopHwnd == hWnd &&
 					(uMsg == WM_WINDOWPOSCHANGING || uMsg == WM_WINDOWPOSCHANGED))
 				{
 					const WINDOWPOS* pos = reinterpret_cast<const WINDOWPOS*>(lParam);
