@@ -446,7 +446,7 @@ namespace
 
 			if (viewport != nullptr && 
 				viewport != ImGui::GetMainViewport()&&
-				(viewport->Flags & ImGuiViewportFlags_NoInputs) == 0
+				(viewport->Flags & ImGuiViewportFlags_NoInputs) != 0
 				)
 			{
 				ResizeDiag::Log(
