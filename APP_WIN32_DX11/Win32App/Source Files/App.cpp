@@ -445,8 +445,8 @@ namespace
 			ImGuiViewport* viewport = FindViewportForHwnd(hWnd);
 
 			if (viewport != nullptr && 
-				viewport->ID == 2522706610u
-				// (viewport->Flags & ImGuiViewportFlags_NoInputs) == 0
+				viewport != ImGui::GetMainViewport()&&
+				(viewport->Flags & ImGuiViewportFlags_NoInputs) == 0
 				)
 			{
 				ResizeDiag::Log(
