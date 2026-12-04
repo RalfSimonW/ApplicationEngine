@@ -28,7 +28,6 @@ namespace
 	constexpr UINT_PTR kViewportSubclassId = 0xDA10;
 	constexpr UINT_PTR kViewportResizeTimerId = 0xDA11;
 
-#if RESIZE_DIAG_ENABLED
 	ImGuiViewport* FindViewportForHwnd(HWND hwnd)
 	{
 		if (ImGui::GetCurrentContext() == nullptr)
@@ -61,7 +60,7 @@ namespace
 			return false;
 		}
 	}
-
+#if RESIZE_DIAG_ENABLED
 	static void LogDragTrace(const char* stage, HWND hwnd, UINT msg)
 	{
 		POINT cursor{};
@@ -438,7 +437,6 @@ namespace
 		}
 #endif
 
-#if RESIZE_DIAG_ENABLED
 		if (uMsg == WM_NCHITTEST && result == HTTRANSPARENT &&
 			ImGui::GetCurrentContext() != nullptr)
 		{
@@ -449,17 +447,17 @@ namespace
 				(viewport->Flags & ImGuiViewportFlags_NoInputs) != 0
 				)
 			{
+#if RESIZE_DIAG_ENABLED
 				ResizeDiag::Log(
 					"HitTest override hwnd=%p result=HTTRANSPARENT->HTCLIENT "
 					"viewportId=%u flags=0x%08X",
 					hWnd,
 					static_cast<unsigned int>(viewport->ID),
 					static_cast<unsigned int>(viewport->Flags));
-
+#endif
 				return HTCLIENT;
 			}
 		}
-#endif
 
 		return result;
 
