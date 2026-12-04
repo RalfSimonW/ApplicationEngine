@@ -445,7 +445,7 @@ namespace
 			ImGuiViewport* viewport = FindViewportForHwnd(hWnd);
 
 			if (viewport != nullptr && 
-				viewport != ImGui::GetMainViewport()&&
+				viewport != ImGui::GetMainViewport() &&
 				(viewport->Flags & ImGuiViewportFlags_NoInputs) != 0
 				)
 			{
