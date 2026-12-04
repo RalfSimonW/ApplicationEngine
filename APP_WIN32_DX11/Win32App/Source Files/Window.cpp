@@ -742,9 +742,30 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		break;
 
 	case WM_NCHITTEST:
+	{
+#if RESIZE_DIAG_ENABLED
+		const LRESULT defaultResult =
+			DefWindowProc(hWnd, msg, wParam, lParam);
 
+		RECT rect{};
+		GetWindowRect(hWnd, &rect);
+
+		ResizeDiag::Log(
+			"Main WM_NCHITTEST hwnd=%p tid=%lu "
+			"screen=(%d,%d) rect=(%ld,%ld)-(%ld,%ld) "
+			"defaultResult=%lld",
+			hWnd,
+			static_cast<unsigned long>(GetCurrentThreadId()),
+			GET_X_LPARAM(lParam),
+			GET_Y_LPARAM(lParam),
+			static_cast<long>(rect.left),
+			static_cast<long>(rect.top),
+			static_cast<long>(rect.right),
+			static_cast<long>(rect.bottom),
+			static_cast<long long>(defaultResult));
+#endif
 		break;
-
+	}
 	case WM_SIZE:
 		sWidth = static_cast<UINT>(LOWORD(lParam));
 		sHeight = static_cast<UINT>(HIWORD(lParam));
