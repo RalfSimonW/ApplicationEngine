@@ -10,7 +10,7 @@
 
 #include <sstream>
 #include <string>
-#include <windowsx.h> // GET_X_LPARAM / GET_Y_LPARAM
+#include <windowsx.h>
 
 namespace
 {
@@ -189,12 +189,12 @@ Window::WindowClass::WindowClass() noexcept
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
 	wc.hInstance = GetInstance();
-	wc.hIcon = static_cast<HICON>(LoadImage(GetInstance(), 0, IMAGE_ICON, 32, 32, 0));
+	wc.hIcon = static_cast<HICON>(LoadImageA(GetInstance(), 0, IMAGE_ICON, 32, 32, 0));
 	wc.hCursor = nullptr;
 	wc.hbrBackground = nullptr;
 	wc.lpszMenuName = nullptr;
 	wc.lpszClassName = GetName();
-	wc.hIconSm = static_cast<HICON>(LoadImage(GetInstance(), 0,	IMAGE_ICON, 16, 16, 0));
+	wc.hIconSm = static_cast<HICON>(LoadImageA(GetInstance(), 0,	IMAGE_ICON, 16, 16, 0));
 	RegisterClassEx(&wc);
 }
 
