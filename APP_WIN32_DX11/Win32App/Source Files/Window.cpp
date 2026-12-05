@@ -778,7 +778,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 			static_cast<unsigned>(sHeight),
 			static_cast<unsigned long long>(wParam));
 #endif
-		RequestResize(sWidth, sHeight, !inSizemove);
+		RequestResize(sWidth, sHeight, false/*!inSizemove*/);
 
 		break;
 
@@ -814,7 +814,7 @@ LRESULT Window::HandleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noe
 		RequestResize(
 			static_cast<UINT>(rc.right - rc.left),
 			static_cast<UINT>(rc.bottom - rc.top),
-			true
+			false /*true*/
 		);
 		
 #if RESIZE_DIAG_ENABLED
