@@ -643,8 +643,14 @@ void Graphics::Resize(UINT width, UINT height, bool resizeScene)
 #endif
 
 #if RESIZE_DIAG_ENABLED
+		const ImGuiViewport* mainViewport = ImGui::GetMainViewport();
+
 		ResizeDiag::Log(
-			"SceneTargets resize old=%ux%u new=%ux%u",
+			"SceneTargets resize mainViewportId=%u "
+			"mainViewportSize=%.1fx%.1f old=%ux%u new=%ux%u",
+			mainViewport ? static_cast<unsigned int>(mainViewport->ID) : 0u,
+			mainViewport ? mainViewport->Size.x : 0.0f,
+			mainViewport ? mainViewport->Size.y : 0.0f,
 			SceneWidth,
 			SceneHeight,
 			width,
