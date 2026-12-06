@@ -1,3 +1,0 @@
-[submodule "Win32App/vendor/spdlog"]
-	path = Win32App/vendor/spdlog
-	url = ../../vendors/spdlog
